@@ -2,7 +2,7 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Game[] $games */
 ?>
-
+<script src="<?= $link->asset('js/JTJ-filters.js') ?>" defer></script>
 <input
         type="checkbox"
         id="sidebar-toggle"
@@ -24,22 +24,23 @@
 
         <form class="filters">
             <h2>Filtre projektov</h2>
-
+            <label for="hladanie-hry">Hľadať hru</label>
+            <input type="search" id="hladanie-hry" name="hladanie" placeholder="Názov alebo opis">
             <fieldset>
                 <legend>Stav projektu</legend>
 
                 <label>
-                    <input type="radio" name="stav" value="vsetky" checked>
+                    <input type="radio" name="stav" value="" checked>
                     Všetky
                 </label>
 
                 <label>
-                    <input type="radio" name="stav" value="rozpracovane">
+                    <input type="radio" name="stav" value="rozpracovana">
                     Rozpracované
                 </label>
 
                 <label>
-                    <input type="radio" name="stav" value="dokoncene">
+                    <input type="radio" name="stav" value="dokoncena">
                     Dokončené
                 </label>
             </fieldset>
@@ -59,6 +60,12 @@
                     min="1"
                     placeholder="4"
             >
+            <label for="zoradenie-hier">Zoradiť hry</label>
+            <select id="zoradenie-hier">
+                <option value="">Pôvodné poradie</option>
+                <option value="nazov">Podľa názvu (A–Z)</option>
+                <option value="hraci">Podľa počtu hráčov (od najmenšieho)</option>
+            </select>
 
             <button type="reset">Zrušiť filtre</button>
         </form>
@@ -86,8 +93,11 @@
 
             <div class="games-grid">
             <?php foreach ($games as $game): ?>
-                <article class="game-card-item">
-                <a class="game-card" href="<?= $link->url('home.game', ['id' => $game->getId()]) ?>">
+                <article class="game-card-item"
+                         data-status="<?= htmlspecialchars($game->getStatus(), ENT_QUOTES, 'UTF-8') ?>"
+                         data-genre="<?= htmlspecialchars($game->getGenre(), ENT_QUOTES, 'UTF-8') ?>"
+                         data-players="<?= (int) $game->getPlayerCount() ?>">
+                    <a class="game-card" href="<?= $link->url('home.game', ['id' => $game->getId()]) ?>">
                     <div class="game-card-cover" aria-hidden="true"></div>
                     <div class="game-card-body">
                     <h3>
