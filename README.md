@@ -228,3 +228,14 @@ docker compose -f docker/docker-compose.yml start
 ```
 
 Aktuálna konfigurácia nemá samostatný zväzok na trvalé uchovávanie databázy. Ak kontajnery odstránite cez `docker compose down`, pri ďalšom vytvorení nemusíte mať pôvodné údaje k dispozícii.
+
+## Testovacie účty
+
+| Rola | Prihlasovacie meno | Testovacie heslo |
+| --- | --- | --- |
+| Autor | `autor_demo` | `DemoAutor!2026` |
+| Správca | `spravca_demo` | `DemoSpravca!2026` |
+
+Autor spravuje hry a postavy. Správca vidí autorské účty a môže
+ich zablokovať alebo odblokovať. Zablokovaný autor sa neprihlási
+a pri najbližšej požiadavke stratí prístup aj z existujúcej relácie.
