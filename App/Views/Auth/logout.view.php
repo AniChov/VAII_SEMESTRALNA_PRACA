@@ -6,12 +6,17 @@
 $view->setLayout('auth');
 ?>
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-sm-9 col-md-7 col-lg-5">
-            You have logged out. <br>
-            Again <a href="<?= App\Configuration::LOGIN_URL ?>">log in</a> or return <a
-                    href="<?= $link->url("home.index") ?>">back</a> to the home page?
-        </div>
-    </div>
-</div>
+<main class="auth-page">
+    <section class="auth-card" aria-labelledby="logout-title">
+        <h2 id="logout-title">Odhlásiť sa zo štúdia?</h2>
+
+        <form class="auth-actions" method="post" action="<?= e($link->url('auth.logout')) ?>">
+            <input type="hidden" name="token" value="<?= e($token) ?>">
+            <a class="auth-secondary"
+                href="<?= e($link->url($user->isAdmin() ? 'admin.index' : 'home.index')) ?>">
+                Zrušiť
+            </a>
+            <button type="submit" class="auth-primary">Odhlásiť sa</button>
+        </form>
+    </section>
+</main>

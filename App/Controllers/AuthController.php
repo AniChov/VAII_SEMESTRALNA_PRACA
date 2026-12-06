@@ -8,6 +8,7 @@ use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use Framework\Http\Responses\ViewResponse;
+use App\Auth\StudioIdentity;
 
 /**
  * Class AuthController
@@ -45,16 +46,24 @@ class AuthController extends BaseController
      */
     public function login(Request $request): Response
     {
-        $logged = null;
-        if ($request->hasValue('submit')) {
-            $logged = $this->app->getAuthenticator()->login($request->value('username'), $request->value('password'));
-            if ($logged) {
-                return $this->redirect($this->url("admin.index"));
-            }
+        if ($this->user->isLoggedIn()) {
+            return $this->redirectAfterLogin();
         }
 
-        $message = $logged === false ? 'Bad username or password' : null;
-        return $this->html(compact("message"));
+        $message = null;
+
+        if ($request->isPost()) {
+            $username = $request->post('username');
+            $password = $request->post('password');
+
+            if (is_string($username) && is_string($password)
+                && $this->app->getAuthenticator()->login(trim($username), $password)) {
+                return $this->redirectAfterLogin();            }
+
+            $message = 'Nesprávne prihlasovacie meno alebo heslo.';
+        }
+
+        return $this->html(compact('message'));
     }
 
     /**
@@ -65,9 +74,45 @@ class AuthController extends BaseController
      *
      * @return ViewResponse The response object that renders the logout view.
      */
+
     public function logout(Request $request): Response
     {
-        $this->app->getAuthenticator()->logout();
-        return $this->html();
+        if (!$this->user->isLoggedIn()) {
+            return $this->redirect(Configuration::LOGIN_URL);
+        }
+
+        $session = $this->app->getSession();
+
+        if ($request->isPost()) {
+            $expected = $session->get('logout_token');
+            $submitted = $request->post('token');
+
+            if (!is_string($expected) || !is_string($submitted)
+                || !hash_equals($expected, $submitted)) {
+                throw new \Framework\Http\HttpException(403);
+            }
+
+            $this->app->getAuthenticator()->logout();
+            return $this->redirect(Configuration::LOGIN_URL);
+        }
+
+        $token = $session->get('logout_token');
+        if (!is_string($token)) {
+            $token = bin2hex(random_bytes(32));
+            $session->set('logout_token', $token);
+        }
+
+        return $this->html(compact('token'));
+    }
+
+    private function redirectAfterLogin(): Response
+    {
+        $identity = $this->app->getAuthenticator()->getUser()->getIdentity();
+
+        $route = $identity instanceof StudioIdentity && $identity->isAdmin()
+            ? 'admin.index'
+            : 'home.index';
+
+        return $this->redirect($this->url($route));
     }
 }

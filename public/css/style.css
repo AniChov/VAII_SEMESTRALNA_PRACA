@@ -770,6 +770,164 @@ button, input, select, textarea {
     padding: 0;
 }
 
+.auth-page {
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    padding: clamp(2rem, 8vw, 5rem) 1rem;
+}
+
+.auth-card {
+    box-sizing: border-box;
+    width: min(100%, 28rem);
+    padding: clamp(1.25rem, 5vw, 2rem);
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--primary-color);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+
+.auth-card h2 {
+    margin: 0 0 1.5rem;
+}
+
+.auth-form {
+    display: grid;
+    gap: .65rem;
+}
+
+.auth-form input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: .5rem;
+    padding: .7rem .8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font: inherit;
+}
+
+.auth-actions,
+.account-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.account-nav {
+    justify-content: flex-end;
+    overflow-wrap: anywhere;
+}
+
+.auth-primary,
+.auth-secondary {
+    display: inline-block;
+    padding: .65rem .9rem;
+    border: 1px solid var(--primary-color);
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.auth-primary {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.auth-primary:hover {
+    background: var(--primary-hover);
+}
+
+.auth-secondary {
+    color: var(--primary-color);
+    background: var(--surface);
+}
+
+.auth-secondary:hover {
+    background: #f8e7e9;
+}
+
+.auth-error {
+    padding: .75rem;
+    color: #8c1823;
+    background: #f8e7e9;
+    border-radius: 6px;
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        flex-wrap: wrap;
+    }
+
+    .account-nav {
+        justify-content: flex-start;
+    }
+}
+.profile-menu {
+    position: relative;
+}
+
+.profile-trigger {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.profile-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.profile-trigger:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 3px;
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + .5rem);
+    right: 0;
+    z-index: 20;
+    min-width: 10rem;
+    padding: .35rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+
+.profile-name,
+.profile-dropdown a {
+    display: block;
+    padding: .65rem .75rem;
+    overflow-wrap: anywhere;
+}
+
+.profile-name {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.profile-dropdown a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.profile-dropdown a:hover,
+.profile-dropdown a:focus-visible {
+    background: #f8e7e9;
+    border-radius: 6px;
+}
+
 @media (max-width: 1200px) {
     .editor-layout {
         grid-template-columns: minmax(0, 1fr);

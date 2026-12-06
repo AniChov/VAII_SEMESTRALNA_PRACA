@@ -2,43 +2,74 @@
 
 namespace App\Controllers;
 
+use App\Auth\StudioIdentity;
+use Framework\Http\HttpException;
 use Framework\Core\BaseController;
+use Framework\DB\Connection;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
+use PDO;
 
-/**
- * Class AdminController
- *
- * This controller manages admin-related actions within the application.It extends the base controller functionality
- * provided by BaseController.
- *
- * @package App\Controllers
- */
 class AdminController extends BaseController
 {
-    /**
-     * Authorizes actions in this controller.
-     *
-     * This method checks if the user is logged in, allowing or denying access to specific actions based
-     * on the authentication state.
-     *
-     * @param string $action The name of the action to authorize.
-     * @return bool Returns true if the user is logged in; false otherwise.
-     */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        $identity = $this->user->getIdentity();
+
+        return in_array($action, ['index', 'set_blocked'], true)
+            && $identity instanceof StudioIdentity
+            && $identity->isAdmin();
     }
 
-    /**
-     * Displays the index page of the admin panel.
-     *
-     * This action requires authorization. It returns an HTML response for the admin dashboard or main page.
-     *
-     * @return Response Returns a response object containing the rendered HTML.
-     */
     public function index(Request $request): Response
     {
-        return $this->html();
+        $statement = Connection::getInstance()->prepare(
+            'SELECT id, username, is_blocked FROM users
+             WHERE role = ?
+             ORDER BY username'
+        );
+        $statement->execute(['author']);
+
+        $session = $this->app->getSession();
+        $token = $session->get('admin_accounts_token');
+
+        if (!is_string($token)) {
+            $token = bin2hex(random_bytes(32));
+            $session->set('admin_accounts_token', $token);
+        }
+
+        return $this->html([
+            'accounts' => $statement->fetchAll(PDO::FETCH_ASSOC),
+            'token' => $token,
+        ]);
+    }
+
+    public function set_blocked(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
+        $expectedToken = $this->app->getSession()->get('admin_accounts_token');
+        $submittedToken = $request->post('token');
+
+        if (!is_string($expectedToken) || !is_string($submittedToken)
+            || !hash_equals($expectedToken, $submittedToken)) {
+            throw new HttpException(403);
+        }
+
+        $id = filter_var($request->post('id'), FILTER_VALIDATE_INT);
+        $blocked = $request->post('is_blocked');
+
+        if ($id === false || $id < 1 || !in_array($blocked, ['0', '1'], true)) {
+            throw new HttpException(400);
+        }
+
+        $statement = Connection::getInstance()->prepare(
+            'UPDATE users SET is_blocked = ? WHERE id = ? AND role = ?'
+        );
+        $statement->execute([(int) $blocked, $id, 'author']);
+
+        return $this->redirect($this->url('admin.index'));
     }
 }

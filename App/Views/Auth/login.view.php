@@ -6,35 +6,23 @@
 
 $view->setLayout('auth');
 ?>
+<main class="auth-page">
+    <section class="auth-card" aria-labelledby="login-title">
+        <h2 id="login-title">Prihlásenie do štúdia</h2>
 
-<div class="container">
-    <div class="row">
-        <div class="col-sm-9 col-md-7 col-lg-5 mx-auto">
-            <div class="card card-signin my-5">
-                <div class="card-body">
-                    <h5 class="card-title text-center">Username</h5>
-                    <div class="text-center text-danger mb-3">
-                        <?= e($message ?? null) ?>
-                    </div>
-                    <form class="form-signin" method="post" action="<?= $link->url("login") ?>">
-                        <div class="form-label-group mb-3">
-                            <label for="username" class="form-label">Username</label>
-                            <input name="username" type="text" id="username" class="form-control" placeholder="Username"
-                                   required autofocus>
-                        </div>
+        <?php if (!empty($message)): ?>
+            <p class="auth-error" role="alert"><?= e($message) ?></p>
+        <?php endif; ?>
 
-                        <div class="form-label-group mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input name="password" type="password" id="password" class="form-control"
-                                   placeholder="Password" required>
-                        </div>
-                        <div class="text-center">
-                            <button class="btn btn-primary" type="submit" name="submit">Log in
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+        <form class="auth-form" method="post" action="<?= e($link->url('auth.login')) ?>">
+            <label for="username">Prihlasovacie meno</label>
+            <input id="username" name="username" autocomplete="username" required autofocus>
+
+            <label for="password">Heslo</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="current-password" required>
+
+            <button type="submit" class="auth-primary">Prihlásiť sa</button>
+        </form>
+    </section>
+</main>

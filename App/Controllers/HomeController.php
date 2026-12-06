@@ -2,8 +2,9 @@
 
 namespace App\Controllers;
 
-use App\Models\Game;
+use App\Auth\StudioIdentity;
 use App\Models\Character;
+use App\Models\Game;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -29,7 +30,10 @@ class HomeController extends BaseController
      */
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        $identity = $this->user->getIdentity();
+
+        return $identity instanceof StudioIdentity
+            && $identity->canManageProjects();
     }
 
     /**
