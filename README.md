@@ -166,7 +166,7 @@ Správa postáv umožňuje:
 - označiť postavu ako páchateľa.
 Hry a postavy sú prepojené vzťahom 1:N: jedna hra môže obsahovať viacero postáv, pričom každá postava patrí práve jednej hre. Vzťah je zabezpečený cudzím kľúčom. Pri vymazaní hry sa automaticky vymažú aj jej postavy.
 
-Prihlasovanie používateľov, funkčné filtrovanie, export a databázová správa fáz či materiálov zatiaľ nie sú implementované a zostávajú súčasťou plánovaného rozvoja aplikácie.
+Implementované je prihlásenie a odhlásenie, serverová kontrola rolí, blokovanie autorských účtov a filtrovanie hier.
 
 ## Štruktúra projektu
 
